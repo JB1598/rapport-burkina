@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Influence russe au Burkina Faso (2023-2026) — Rapport interactif</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#182034; --panel2:#1f2a44; --ink:#e8ecf5; --muted:#9aa7c2;
+    --accent:#e0533d; --accent2:#4d8dff; --green:#3fbf7f; --gold:#e8b23a; --line:#2c3a5c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Segoe UI", system-ui, Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6;}
+  header{padding:2.2rem 2rem 1.2rem; background:linear-gradient(135deg,#1a2440,#101828); border-bottom:3px solid var(--accent);}
+  header h1{font-size:1.55rem; max-width:1100px;}
+  header p{color:var(--muted); max-width:1100px; margin-top:.5rem; font-size:.95rem;}
+  nav{display:flex; flex-wrap:wrap; gap:.5rem; padding:.8rem 2rem; background:var(--panel); position:sticky; top:0; z-index:50; border-bottom:1px solid var(--line);}
+  nav button{background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:.45rem 1rem; cursor:pointer; font-size:.9rem; transition:.15s;}
+  nav button:hover{border-color:var(--accent2);}
+  nav button.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+  main{max-width:1150px; margin:0 auto; padding:1.5rem 2rem 4rem;}
+  section.tab{display:none;}
+  section.tab.active{display:block; animation:fade .3s;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.2rem 1.4rem; margin-bottom:1rem;}
+  .card h3{color:var(--gold); margin-bottom:.5rem; font-size:1.1rem;}
+  .card h4{color:var(--accent2); margin:.8rem 0 .3rem; font-size:1rem;}
+  .pill{display:inline-block; font-size:.72rem; padding:.15rem .6rem; border-radius:20px; margin-left:.4rem; vertical-align:middle;}
+  .pill.souverain{background:#1d3a2f; color:var(--green); border:1px solid var(--green);}
+  .pill.russe{background:#3a2430; color:var(--accent); border:1px solid var(--accent);}
+  .pill.mixte{background:#33301d; color:var(--gold); border:1px solid var(--gold);}
+  /* Timeline */
+  .timeline{position:relative; margin:2rem 0 1rem 3rem; padding-left:1.6rem; border-left:3px solid var(--line);}
+  .tl-item{position:relative; margin-bottom:1.6rem; cursor:pointer;}
+  .tl-item::before{content:""; position:absolute; left:-2.12rem; top:.35rem; width:14px; height:14px; border-radius:50%; background:var(--panel2); border:3px solid var(--muted); transition:.15s;}
+  .tl-item:hover::before, .tl-item.open::before{border-color:var(--accent); background:var(--accent);}
+  .tl-date{font-weight:700; color:var(--gold); font-size:.95rem;}
+  .tl-title{font-weight:600;}
+  .tl-detail{display:none; margin-top:.4rem; color:var(--muted); font-size:.9rem; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.7rem .9rem;}
+  .tl-item.open .tl-detail{display:block;}
+  .legend{display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted); margin-bottom:.5rem;}
+  .legend span::before{content:"● "; }
+  .legend .l1::before{color:var(--green);} .legend .l2::before{color:var(--accent);} .legend .l3::before{color:var(--gold);}
+  /* Mind map */
+  #map-wrap{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1rem; overflow-x:auto;}
+  #map-wrap svg{width:100%; min-width:900px; height:auto;}
+  .node{cursor:pointer;}
+  .node rect{fill:var(--panel2); stroke:var(--line); stroke-width:1.5; rx:10; transition:.15s;}
+  .node:hover rect, .node.sel rect{stroke:var(--accent2); fill:#26355a;}
+  .node text{fill:var(--ink); font-size:12.5px; text-anchor:middle; pointer-events:none;}
+  .node.root rect{fill:#3a2430; stroke:var(--accent); stroke-width:2.5;}
+  .node.root text{font-size:14px; font-weight:700; fill:#fff;}
+  .link{stroke:var(--line); stroke-width:1.5; fill:none;}
+  #detail-panel{margin-top:1rem; min-height:120px;}
+  /* Biblio */
+  .biblio li{margin-bottom:.55rem; padding-left:1.2rem; text-indent:-1.2rem; color:var(--ink); font-size:.92rem;}
+  .biblio li em{color:var(--muted);}
+  .kpi-row{display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1.2rem;}
+  .kpi{flex:1; min-width:180px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1rem; text-align:center;}
+  .kpi .num{font-size:1.6rem; font-weight:800; color:var(--accent2);}
+  .kpi .lbl{font-size:.8rem; color:var(--muted);}
+  footer{color:var(--muted); font-size:.8rem; text-align:center; padding:1.5rem; border-top:1px solid var(--line);}
+  @media (max-width:700px){ main{padding:1rem;} header{padding:1.4rem 1rem;} nav{padding:.6rem 1rem;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>III. Des effets concrets mais un bilan asymétrique : l'influence russe ne commande pas tout</h1>
+  <p>Version interactive de la section d'analyse — Burkina Faso, 2023-2026. Thèse centrale : la Russie produit des effets concrets, datés et vérifiables, mais les décisions majeures relèvent de choix souverains que Moscou précède, accompagne et exploite sans les déclencher.</p>
+</header>
+
+<nav>
+  <button data-tab="synthese" class="active">Synthèse</button>
+  <button data-tab="frise">Frise chronologique</button>
+  <button data-tab="carto">Cartographie relationnelle</button>
+  <button data-tab="piliers">Les trois piliers</button>
+  <button data-tab="biblio">Bibliographie</button>
+</nav>
+
+<main>
+
+<!-- ============ SYNTHESE ============ -->
+<section class="tab active" id="tab-synthese">
+  <div class="kpi-row">
+    <div class="kpi"><div class="num">3</div><div class="lbl">Ensembles de faits démonstratifs (décisions souveraines / offre russe / limites causales)</div></div>
+    <div class="kpi"><div class="num">23 M</div><div class="lbl">vues cumulées pour la vidéo deepfake du « faux putsch » en France (déc. 2025)</div></div>
+    <div class="kpi"><div class="num">~20,2 t</div><div class="lbl">d'or attendues du gisement de Niou (permis Jilbey/Nordgold, avril 2025)</div></div>
+    <div class="kpi"><div class="num">5+</div><div class="lbl">acteurs étrangers concurrents (Turquie, Chine, Algérie, Iran…) — la Russie n'est pas exclusive</div></div>
+  </div>
+  <div class="card">
+    <h3>La ligne exigeante</h3>
+    <p>Évaluer l'influence russe suppose de résister à deux tentations symétriques : y voir la <strong>cause unique</strong> du rapprochement, ou la réduire à un <strong>bruit de fond</strong> sans portée réelle. Les faits observables entre 2023 et 2026 permettent de tenir une ligne plus exigeante : la Russie a produit des <strong>effets concrets, datés et vérifiables</strong>, mais les décisions majeures du pouvoir burkinabè relèvent d'abord de <strong>choix souverains</strong>, que Moscou précède, accompagne et exploite sans les déclencher.</p>
+  </div>
+  <div class="card">
+    <h3>Le schéma hybride (cas CEDEAO)</h3>
+    <p>Une trajectoire burkinabè et sahélienne (<span class="pill souverain">décision souveraine</span>), amplifiée par un dispositif russe qui l'accompagne sans la déclencher (<span class="pill russe">accompagnement russe</span>). Depuis fin 2025, Moscou plaide même pour un dialogue CEDEAO-AES et signe des mémoranda avec les deux ensembles : le pragmatisme de double alliance indique que la fragmentation régionale sert les intérêts russes sans avoir été orchestrée par eux.</p>
+  </div>
+  <div class="card">
+    <h3>Conclusion</h3>
+    <p>L'influence russe au Burkina Faso est <strong>réelle et multiforme</strong> ; elle n'est <strong>ni exclusive, ni déterminante, ni démontrée comme cause</strong> des décisions majeures du pays.</p>
+  </div>
+</section>
+
+<!-- ============ FRISE ============ -->
+<section class="tab" id="tab-frise">
+  <div class="legend">
+    <span class="l1">Décision souveraine burkinabè</span>
+    <span class="l2">Offre / action russe</span>
+    <span class="l3">Événement mixte (décision locale + amplification russe)</span>
+  </div>
+  <div class="timeline" id="timeline"></div>
+  <p style="color:var(--muted); font-size:.82rem; margin-top:1rem;">Cliquez sur un événement pour afficher le détail et la source.</p>
+</section>
+
+<!-- ============ CARTO ============ -->
+<section class="tab" id="tab-carto">
+  <div id="map-wrap">
+    <svg viewBox="0 0 1000 640" id="mindmap"></svg>
+  </div>
+  <div class="card" id="detail-panel"><h3>Cartographie relationnelle</h3><p style="color:var(--muted)">Cliquez sur un nœud pour afficher son interprétation analytique.</p></div>
+</section>
+
+<!-- ============ PILIERS ============ -->
+<section class="tab" id="tab-piliers">
+  <div class="card">
+    <h3>A. Ce qui relève de l'alliance stratégique : des évolutions voulues par Ouagadougou <span class="pill souverain">décisions souveraines</span></h3>
+    <h4>Éviction de l'ancien partenaire, étape par étape</h4>
+    <p>Janvier 2023 : dénonciation de l'accord encadrant les forces spéciales françaises (opération Sabre) et exigence de retrait sous un mois ; départ effectif en février 2023. Suivent la suspension de RFI et France 24, l'expulsion de diplomates français (2025), puis la rupture diplomatique complète annoncée le 26 juin 2026. Chaque étape est décidée, annoncée et revendiquée par les autorités burkinabè.</p>
+    <h4>L'affaire des quatre agents français (1er déc. 2023)</h4>
+    <p>Quatre fonctionnaires français (DGSE selon la presse) interpellés à Ouagadougou, accusés d'espionnage, détenus plus d'un an, libérés en décembre 2024 via une médiation du roi du Maroc. En juillet 2025, arrestation de Jean-Christophe Pégon (INSO), puis en octobre 2025 de deux autres responsables européens de la même ONG. <strong>Aucune source n'établit d'implication russe</strong> : les séquences sont conduites de bout en bout par les services burkinabè.</p>
+    <h4>Les « faux espions » (2025)</h4>
+    <p>Les fictifs « Claire Dubois » et « Julien Moreau » sont des vidéos générées par IA, reconnues comme « intrigues fictionnelles » par leurs créateurs (AFP Factuel, 2025), recyclées par le média pro-russe Pravda. Distinction clé : crise diplomatique réelle et burkinabè d'un côté, fiction virale de l'autre — dans les deux cas, rien n'indique une commande russe.</p>
+    <h4>Rupture avec la CEDEAO <span class="pill mixte">hybride</span></h4>
+    <p>Retrait annoncé en janvier 2024, effectif en janvier 2025 (avec le Mali et le Niger), pour des motivations internes (rejet des calendriers électoraux, des sanctions régionales). Moscou n'a aucun rôle établi dans la décision, mais la bataille narrative a été investie par la propagande russe (CEDEAO « sous le joug de l'ancienne puissance coloniale », formats antifrançais, faux comptes du réseau AI-Freak).</p>
+    <h4>Alignement international</h4>
+    <p>Votes convergents avec la Russie à l'ONU, position « équilibrée » sur l'Ukraine remerciée par Sergueï Lavrov, participation aux sommets Russie-Afrique (3ᵉ édition : Moscou, 28-29 octobre 2026). Ce sont des choix d'État, pas des conséquences mécaniques de campagnes d'information.</p>
+  </div>
+  <div class="card">
+    <h3>B. Ce qui relève de l'offre russe : le Burkina comme démonstration et base arrière <span class="pill russe">offre russe</span></h3>
+    <h4>Double fonction : vitrine et base arrière</h4>
+    <p>Le rapport Viginum décrit le Burkina comme la « zone de projection majeure de l'influence russe en Afrique » : premier déploiement d'Africa Corps sous sa propre bannière, forme la plus aboutie du modèle associatif d'African Initiative. Le « modèle Burkina » est ensuite exporté au Niger (mai 2024) et au Mali (juillet 2024) ; le Nigéria est identifié comme horizon suivant.</p>
+    <h4>Plateforme de désinformation exportatrice</h4>
+    <p>Discours du capitaine Traoré générés par IA réutilisés jusqu'en Papouasie-Nouvelle-Guinée ; vidéo deepfake de décembre 2025 annonçant un coup d'État en France : <strong>12 M de vues</strong> (version principale), <strong>~23 M toutes versions</strong>, published depuis un compte basé au Burkina Faso, provoquant l'intervention publique du président français (Meta ayant refusé le retrait). Auteur : un jeune Burkinabè motivé par le gain — pas un agent russe — mais le mode opératoire reprend les procédés documentés des opérations prorusses (Storm-1516).</p>
+    <h4>Ancrage militaire</h4>
+    <p>Après la mort de Prigojine (23 août 2023), ~100 militaires d'Africa Corps arrivent le 24 janvier 2024 (base à Loumbila, ~20 km de la capitale) ; estimations de 100 à 300 hommes. Livraisons d'hélicoptères Mi-24, Mi-17 et Mi-26.</p>
+    <h4>Ancrage minier</h4>
+    <p>Nordgold exploite Bissa et Bouly ; permis industriel pour le gisement de Niou accordé le 24 avril 2025 à Jilbey Burkina (~20,2 t d'or sur 8 ans, État à 15 % sans contribution). L'or = 1ʳᵉ exportation, ~14 % des recettes publiques. Aucun paiement en or à destination russe n'est démontré au Burkina (contrairement à la RCA ou au Mali).</p>
+    <h4>Ancrage énergétique et institutionnel</h4>
+    <p>19 juin 2025 : accord avec Rosatom pour une centrale électronucléaire (moins d'un quart de la population a accès à l'électricité). 12 février 2026 : accord-cadre « historique » signé à Moscou. Ambassade rouverte (28 déc. 2023), Maison russe (janv. 2024), commission intergouvernementale en préparation.</p>
+  </div>
+  <div class="card">
+    <h3>C. La limite décisive : des décisions que la Russie précède, accompagne et exploite, mais ne déclenche pas <span class="pill mixte">limite causale</span></h3>
+    <h4>1. Antériorité des dynamiques locales</h4>
+    <p>Défiance envers Barkhane dès novembre 2021 (blocage d'un convoi français) avant tout dispositif russe identifié ; manifestations pro-russes de 2022, deux coups d'État et discours souverainiste antérieurs au déploiement d'Africa Corps. Le Quai d'Orsay lui-même reconnaît une intervention russe « de façon opportuniste » sur une dynamique non créée par elle (Legendre, 2023).</p>
+    <h4>2. Le contre-exemple des crises avec Paris</h4>
+    <p>Les affaires des quatre agents français et de l'INSO ont été ouvertes par les services burkinabè sans concertation russe documentée — là même où l'influence russe est censée opérer. Cela démontre une convergence d'intérêts asymétrique, pas un contrôle. Même constat pour la vidéo du faux putsch et la campagne anti-CEDEAO conduite par l'AES elle-même.</p>
+    <h4>3. Modestie mesurable du dispositif informationnel</h4>
+    <p>African Initiative : ~105 000 visites en trois mois, 69 720 abonnés Telegram ; Viginum note l'absence d'étude sérieuse de son impact. La corrélation temporelle entre campagnes et décisions n'est pas une causalité.</p>
+    <h4>Effet-boomerang</h4>
+    <p>Janvier 2026 : vidéos IA de livraisons de missiles S-300 / DF-61 (>800 000 vues) démontées par les fact-checkeurs, non confirmées par aucun canal officiel. Écart croissant entre narration et réalité du terrain.</p>
+    <h4>Sphère d'influence concurrentielle</h4>
+    <p>Turquie (drones de combat, Ordre de l'Étalon au PDG de Baykar), Chine (commerce, forum 2025, CADEPA), Algérie (offensive de rapprochement 2026), Iran (coopération sécuritaire, ambassade rouverte, visite du ministre de la Défense à Téhéran nov. 2025). Le Burkina pratique une diversification assumée ; la Russie y occupe une place singulière (militaro-informationnelle) mais non exclusive — le refus rapporté de livrer des hélicoptères à l'AES (juillet 2026) rappelle les limites de l'alliance.</p>
+  </div>
+</section>
+
+<!-- ============ BIBLIO ============ -->
+<section class="tab" id="tab-biblio">
+  <div class="card">
+    <h3>Nouvelles références à ajouter à la bibliographie (méthode Harvard)</h3>
+    <ul class="biblio">
+      <li>20 Minutes (2025) « Faux putsch à l'Élysée : le lycéen burkinabè auteur de la vidéo IA espérait faire de l'argent », 19 décembre.</li>
+      <li>Deutsche Welle (2025) « La propagande russe au Burkina : mode de fonctionnement », 6 septembre.</li>
+      <li>Euronews (2025) « Coup d'État à Paris : Emmanuel Macron perturbé par une vidéo d'IA qui fait fureur sur Facebook », 19 décembre.</li>
+      <li>France 24 (2025b) « Fausse vidéo de “coup d'État” en France : Emmanuel Macron a-t-il raison de se plaindre de Facebook ? », 17 décembre.</li>
+      <li>Franceinfo (2025) « Fausse information sur un coup d'État en France : le créateur de la vidéo présente ses “excuses sincères” », 18 décembre.</li>
+      <li>Huffpost (2025) « Faux coup d'État en France : qui est ce Burkinabè à l'origine de la vidéo virale générée avec l'IA », 19 décembre.</li>
+      <li>Morand, C. (2025) « Derrière le “coup d'État militaire en France”, les ravages de la désinformation russe depuis le Burkina Faso », <em>Le Temps</em>, Genève, 19 décembre.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>Rapport interactif généré à partir de la section III — « Des effets concrets mais un bilan asymétrique ». Contenu analytique en français, sources citées dans le texte.</footer>
+
+<script>
+/* ---------- Onglets ---------- */
+document.querySelectorAll('nav button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('active');});
+    document.querySelectorAll('section.tab').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active');
+    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- Frise chronologique ---------- */
+var events = [
+  {d:"Nov. 2021", t:"Blocage d'un convoi français — défiance envers Barkhane", c:"souverain", det:"La défiance envers l'opération Barkhane s'exprime dans la rue dès novembre 2021, avant tout dispositif russe identifié (DFRLab, 2023, p. 27)."},
+  {d:"2022", t:"Manifestations pro-russes et deux coups d'État", c:"souverain", det:"Les manifestations pro-russes, les deux coups d'État et le discours souverainiste du capitaine Traoré précèdent le déploiement d'Africa Corps et la création d'African Initiative."},
+  {d:"Janv. 2023", t:"Dénonciation de l'accord Sabre — retrait des forces françaises exigé", c:"souverain", det:"Ouagadougou dénonce l'accord de 2018 encadrant les forces spéciales françaises et exige le retrait sous un mois (Fuchs et Tabarot, 2023, p. 50-51)."},
+  {d:"Fév. 2023", t:"Départ effectif des forces spéciales françaises", c:"souverain", det:"Le départ est effectif en février 2023."},
+  {d:"23 août 2023", t:"Mort d'Evgueni Prigojine", c:"russe", det:"Le dispositif russe passe sous l'autorité du ministère de la Défense russe."},
+  {d:"Déc. 2023", t:"Arrestation des quatre agents français à Ouagadougou", c:"souverain", det:"Quatre fonctionnaires français (DGSE selon la presse) accusés d'espionnage, détenus plus d'un an. Aucune implication russe établie (libérés en déc. 2024 via médiation du roi du Maroc — RFI, 2024)."},
+  {d:"28 déc. 2023", t:"Réouverture de l'ambassade de Russie", c:"russe", det:"Première étape de l'institutionnalisation des relations bilatérales (Viginum, FCDO et SEAE, 2025, p. 20)."},
+  {d:"Janv. 2024", t:"Retrait annoncé de la CEDEAO (Mali, Niger, Burkina)", c:"mixte", det:"Décision des juntes pour des raisons internes (Cedoca, 2024), mais bataille narrative investie par la propagande russe (Africa Check, 2026 ; Viginum, FCDO et SEAE, 2025)."},
+  {d:"Janv. 2024", t:"Inauguration de la Maison russe + déploiement d'Africa Corps", c:"russe", det:"~100 militaires arrivent le 24 janvier 2024 ; base à Loumbila (~20 km de Ouagadougou). Livraisons d'hélicoptères Mi-24/17/26 (Viginum, FCDO et SEAE, 2025, p. 9-10 ; Jeune Afrique, 2025)."},
+  {d:"Avril 2024", t:"Flotte de drones turcs — Ordre de l'Étalon au PDG de Baykar (oct. 2023)", c:"souverain", det:"La Turquie étoffe la coopération militaire : une douzaine de drones de combat et de surveillance (RFI, 2024 ; WATHI, 2024 ; GRIP, 2026)."},
+  {d:"Mai-Juil. 2024", t:"Export du « modèle Burkina » au Niger et au Mali", c:"russe", det:"Associations partenaires « Ensemble Main dans la Main Niger-Russie » (mai 2024) et « Perspective Sahélienne » (juillet 2024) (Viginum, FCDO et SEAE, 2025, p. 22-24)."},
+  {d:"Juil. 2025", t:"Arrestation de Jean-Christophe Pégon (INSO)", c:"souverain", det:"Suivie en octobre 2025 de celle de deux autres responsables européens de l'ONG, accusés d'espionnage (Human Rights Watch, 2026 ; France 24, 2025a)."},
+  {d:"Janv. 2025", t:"Retrait effectif de la CEDEAO", c:"mixte", det:"Effectif conjointement avec le Mali et le Niger ; la Russie amplifie les récits sans pilotage démontré (DAIDAC, 2026)."},
+  {d:"Avril 2025", t:"Permis industriel du gisement aurifère de Niou (Jilbey/Nordgold)", c:"russe", det:"~20,2 t d'or attendues sur 8 ans, État burkinabè à 15 % sans contribution (Reuters/MINING.com, 2025). Aucun paiement en or à destination russe démontré."},
+  {d:"19 juin 2025", t:"Accord Burkina-Rosatom pour une centrale électronucléaire", c:"russe", det:"Signé à Saint-Pétersbourg (Ministère de l'Énergie, des Mines et des Carrières, 2025)."},
+  {d:"2025", t:"Faux « espions français » (Claire Dubois, Julien Moreau) — vidéos IA", c:"mixte", det:"Fictions virales reconnues comme telles par leurs créateurs (AFP Factuel, 2025), recyclées par Pravda. Rien n'indique une commande russe."},
+  {d:"9 déc. 2025", t:"Vidéo deepfake du « faux putsch » contre Macron — 12 M vues (23 M au total)", c:"mixte", det:"Publiée depuis un compte basé au Burkina Faso. Auteur : jeune Burkinabè motivé par l'argent (20 Minutes, 2025). Meta refuse le retrait malgré la demande présidentielle (Morand, 2025 ; Euronews, 2025)."},
+  {d:"Janv. 2026", t:"Vidéos IA de livraisons de missiles S-300 / DF-61 — effet-boomerang", c:"mixte", det:">800 000 vues pour une publication, démontées par les fact-checkeurs (Togocheck, 2026 ; France 24, 2026b). Non attribuables à la Russie."},
+  {d:"12 fév. 2026", t:"Accord-cadre « historique » Burkina-Russie signé à Moscou", c:"russe", det:"Lavrov présente la coopération militaire comme « un modèle pour les autres » (La Nouvelle Tribune, 2026a)."},
+  {d:"26 juin 2026", t:"Rupture complète des relations diplomatiques avec la France", c:"souverain", det:"Annoncée le 26 juin 2026, suivie d'une vague d'infox visant la diplomatie française (RFI, 2026)."},
+  {d:"28-29 oct. 2026", t:"3ᵉ sommet Russie-Afrique à Moscou", c:"russe", det:"Le chef du gouvernement burkinabè lit un message du capitaine Traoré appelant à faire de ce sommet « celui de la mise en œuvre » (La Nouvelle Tribune, 2026b)."}
+];
+var colors = {souverain:"var(--green)", russe:"var(--accent)", mixte:"var(--gold)"};
+var tl = document.getElementById('timeline');
+events.forEach(function(e,i){
+  var div = document.createElement('div');
+  div.className = 'tl-item';
+  div.innerHTML = '<div class="tl-date" style="color:'+colors[e.c]+'">'+e.d+'</div>'+
+    '<div class="tl-title">'+e.t+'</div>'+
+    '<div class="tl-detail">'+e.det+'</div>';
+  div.addEventListener('click', function(){ div.classList.toggle('open'); });
+  tl.appendChild(div);
+});
+
+/* ---------- Cartographie relationnelle (SVG) ---------- */
+var NS = 'http://www.w3.org/2000/svg';
+var svg = document.getElementById('mindmap');
+var nodes = [
+  {id:'root', x:500, y:320, w:250, h:56, label:'Influence russe au Burkina Faso', root:true, detail:'Thèse centrale : des effets concrets, datés et vérifiables, mais des décisions majeures qui relèvent de choix souverains burkinabè que Moscou précède, accompagne et exploite sans les déclencher.'},
+  {id:'A', x:180, y:110, w:230, h:52, label:'A. Décisions souveraines', sub:'voulues par Ouagadougou', detail:'Éviction de la France (2023-2026), affaire des 4 agents DGSE, affaire INSO, rupture CEDEAO : chaque décision est décidée et revendiquée par le pouvoir burkinabè. Aucune implication russe établie dans ces séquences.'},
+  {id:'B', x:500, y:80, w:250, h:52, label:'B. Offre russe', sub:'démonstration + base arrière', detail:'Africa Corps (~100-300 h, Loumbila), Maison russe, African Initiative, mines (Niou, 20,2 t d\'or), Rosatom, accords-cadres. Vitrine du « modèle Burkina » exporté au Niger et au Mali ; plateforme de désinformation (deepfake putsch France : 23 M vues).'},
+  {id:'C', x:820, y:110, w:250, h:52, label:'C. Limite causale', sub:'Moscou n\'a pas déclenché', detail:'Antériorité des dynamiques locales (Barkhane dès 2021), contre-exemples des crises avec Paris conduites sans Moscou, modestie mesurable d\'African Initiative (~105 k visites/3 mois), corrélation ≠ causalité.'},
+  {id:'A1', x:60, y:280, w:190, h:48, label:'Rupture avec la France', detail:'Janv. 2023 (Sabre) → fév. 2023 (départ) → 2025 (expulsions) → 26 juin 2026 (rupture diplomatique). Décisions burkinabè assumées publiquement.'},
+  {id:'A2', x:60, y:400, w:190, h:48, label:'Crises avec Paris', detail:'4 agents français (déc. 2023-déc. 2024), Pégon/INSO (juil.-oct. 2025) : conduites de bout en bout par les services burkinabè, sans implication russe documentée.'},
+  {id:'A3', x:200, y:520, w:200, h:48, label:'Rupture CEDEAO (hybride)', detail:'Décision souveraine (janv. 2024-2025) + amplification narrative russe documentée (propagande, réseau AI-Freak). Campagne anti-CEDEAO conduite par l\'AES elle-même, amplifiée par Moscou.'},
+  {id:'B1', x:400, y:200, w:180, h:48, label:'Ancrage militaire', detail:'Africa Corps à Loumbila (janv. 2024), hélicoptères Mi-24/17/26, coopération militaro-technique.'},
+  {id:'B2', x:620, y:200, w:180, h:48, label:'Ancrage économique/énergie', detail:'Nordgold (Bissa, Bouly, Niou), Rosatom (juin 2025), accord-cadre « historique » (fév. 2026). Aucun paiement en or démontré vers la Russie.'},
+  {id:'B3', x:500, y:560, w:220, h:48, label:'Production de désinformation', detail:'Deepfake du « faux putsch » en France (déc. 2025, 23 M vues) : œuvre d\'un jeune Burkinabè, pas d\'un agent russe, mais servant les objectifs narratifs russes. Frontière poreuse entre écosystème pro-russe et fabrique locale.'},
+  {id:'C1', x:740, y:280, w:200, h:48, label:'Antériorité locale', detail:'Défiance anti-Barkhane dès nov. 2021 ; coups d\'État et souverainisme antérieurs à Africa Corps. La Russie intervient « de façon opportuniste » (Quai d\'Orsay, Legendre 2023).'},
+  {id:'C2', x:880, y:400, w:200, h:48, label:'Effet-boomerang', detail:'Faux missiles S-300/DF-61 (janv. 2026, >800 k vues) démontés : écart croissant entre narration pro-régime et réalité du terrain.'},
+  {id:'C3', x:740, y:520, w:230, h:48, label:'Concurrence des partenaires', detail:'Turquie (drones), Chine (CADEPA), Algérie (2026), Iran (coop. sécuritaire) : diversification assumée — la Russie n\'est ni exclusive ni déterminante.'}
+];
+var links = [['root','A'],['root','B'],['root','C'],['A','A1'],['A','A2'],['A','A3'],['B','B1'],['B','B2'],['B','B3'],['C','C1'],['C','C2'],['C','C3']];
+var byId = {};
+nodes.forEach(function(n){ byId[n.id] = n; });
+links.forEach(function(l){
+  var a = byId[l[0]], b = byId[l[1]];
+  var line = document.createElementNS(NS,'line');
+  line.setAttribute('x1',a.x + a.w/2); line.setAttribute('y1',a.y + a.h/2);
+  line.setAttribute('x2',b.x + b.w/2); line.setAttribute('y2',b.y + b.h/2);
+  line.setAttribute('class','link');
+  svg.appendChild(line);
+});
+var panel = document.getElementById('detail-panel');
+nodes.forEach(function(n){
+  var g = document.createElementNS(NS,'g');
+  g.setAttribute('class','node' + (n.root ? ' root' : ''));
+  var r = document.createElementNS(NS,'rect');
+  r.setAttribute('x',n.x); r.setAttribute('y',n.y); r.setAttribute('width',n.w); r.setAttribute('height',n.h);
+  g.appendChild(r);
+  var t = document.createElementNS(NS,'text');
+  t.setAttribute('x', n.x + n.w/2); t.setAttribute('y', n.y + (n.sub ? 22 : n.h/2 + 5));
+  t.textContent = n.label;
+  g.appendChild(t);
+  if(n.sub){
+    var t2 = document.createElementNS(NS,'text');
+    t2.setAttribute('x', n.x + n.w/2); t2.setAttribute('y', n.y + 40);
+    t2.setAttribute('style','font-size:10.5px; fill:var(--muted);');
+    t2.textContent = n.sub;
+    g.appendChild(t2);
+  }
+  g.addEventListener('click', function(){
+    document.querySelectorAll('.node').forEach(function(x){x.classList.remove('sel');});
+    g.classList.add('sel');
+    panel.innerHTML = '<h3>'+n.label+'</h3><p style="color:var(--muted); margin-top:.4rem;">'+n.detail+'</p>';
+  });
+  svg.appendChild(g);
+});
+</script>
+</body>
+</html>
